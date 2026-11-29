@@ -1,0 +1,52 @@
+# --- Secrets and per-instance private evidence (never commit) ---
+.private/
+.env
+*.env
+accounts.json
+customer-login.json
+student-handoff.json
+ready.json
+smoke.json
+known_hosts
+*.fingerprint
+
+# --- Keys ---
+*.pem
+*.key
+*_key
+*-key
+id_ed25519*
+id_rsa*
+provisioning-key*
+
+# --- VM images, disks, ISOs, offline bundle (prepared inputs; large, private) ---
+*.qcow2
+*.vdi
+*.vmdk
+*.img
+*.iso
+offline-bundle/
+*.tar
+*.tar.gz
+*.tgz
+
+# --- Course flag exports ---
+flags.txt
+
+# --- Build scratch / logs / generated output ---
+output/
+build-work/
+packer-work/
+*.log
+image-versions.txt
+ollama-models.txt
+crash.log
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+
+# --- OS / editor cruft ---
+.DS_Store
+Thumbs.db
+*.swp

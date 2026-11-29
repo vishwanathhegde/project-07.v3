@@ -1,0 +1,9 @@
+# The pipeline runs on Debian 13; keep LF so shebangs and scripts work there.
+* text=auto eol=lf
+*.sh      text eol=lf
+*.py      text eol=lf
+*.hcl     text eol=lf
+*.yaml    text eol=lf
+*.yml     text eol=lf
+*.service text eol=lf
+*.md      text eol=lf

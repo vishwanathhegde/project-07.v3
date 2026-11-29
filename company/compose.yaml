@@ -1,0 +1,67 @@
+# SUASecLab G07 company server - first milestone: sign-in + local chat only.
+#
+# Open WebUI 0.8.12 (the pinned course release) in front of a local Ollama
+# model. Everything is loaded from the offline bundle; nothing is pulled at
+# runtime (pull_policy: never). The deployed VM has no external route, so all
+# telemetry/analytics are disabled too.
+#
+# Secrets and the admin bootstrap come from /opt/rag/.env, written per instance
+# by the host over SSH at deploy time (never baked into the image):
+#   WEBUI_SECRET_KEY, WEBUI_ADMIN_EMAIL, WEBUI_ADMIN_NAME, WEBUI_ADMIN_PASSWORD
+#
+# Customer file uploads are disabled via USER_PERMISSIONS_CHAT_FILE_UPLOAD=false.
+# ENABLE_PERSISTENT_CONFIG=false keeps these environment settings authoritative
+# on every boot (no drift from a previously stored config).
+services:
+  ollama:
+    image: ollama/ollama:0.6.1
+    container_name: ollama
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_MAX_LOADED_MODELS=1
+    volumes:
+      - ./ollama-data:/root/.ollama
+    networks:
+      - ragnet
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.8.12
+    container_name: open-webui
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    env_file:
+      - .env
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - WEBUI_NAME=SUASecLab Support
+      - WEBUI_AUTH=true
+      - ENABLE_LOGIN_FORM=true
+      # Students must not self-register; the one customer is created by the
+      # builder via the admin API. The admin is bootstrapped from WEBUI_ADMIN_*.
+      - ENABLE_SIGNUP=false
+      - DEFAULT_USER_ROLE=pending
+      - ENABLE_PERSISTENT_CONFIG=false
+      # First milestone: no file uploads for ordinary customers.
+      - USER_PERMISSIONS_CHAT_FILE_UPLOAD=false
+      - ENABLE_OPENAI_API=false
+      - ENABLE_OLLAMA_API=true
+      - DEFAULT_MODELS=llama3.2:1b
+      # Deployed VM has no internet (RQ4) - keep everything local/quiet.
+      - OFFLINE_MODE=true
+      - HF_HUB_OFFLINE=1
+      - SCARF_NO_ANALYTICS=true
+      - DO_NOT_TRACK=true
+      - ANONYMIZED_TELEMETRY=false
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./open-webui-data:/app/backend/data
+    networks:
+      - ragnet
+
+networks:
+  ragnet: {}
